@@ -1,0 +1,11 @@
+scaler,k,init,n_init,max_iter,algorithm,inertia,n_iter,time_sec,silhouette,ARI_5class,NMI_5class,purity_5class,ARI_seizure,purity_seizure
+robust,5,random,20,10,elkan,96.4389,7,0.0371,0.4642,,,,,
+robust,5,random,20,10,lloyd,96.4389,7,0.0346,0.4642,,,,,
+robust,5,random,10,300,elkan,96.4389,7,0.0182,0.4642,,,,,
+robust,5,random,10,300,lloyd,96.4389,7,0.0176,0.4642,,,,,
+robust,5,k-means++,20,300,lloyd,96.4389,2,0.034,0.4642,,,,,
+robust,5,k-means++,20,300,elkan,96.4389,2,0.0665,0.4642,,,,,
+robust,5,k-means++,20,100,lloyd,96.4389,2,0.0355,0.4642,,,,,
+robust,5,k-means++,20,100,elkan,96.4389,2,0.0669,0.4642,,,,,
+robust,5,random,10,10,lloyd,96.4389,7,0.0175,0.4642,,,,,
+robust,5,random,10,10,elkan,96.4389,7,0.0193,0.4642,,,,,

@@ -1,0 +1,3 @@
+model,n_clusters,silhouette,davies_bouldin,calinski_harabasz,ARI,NMI,purity
+KMeans k=5,5,0.3569,0.7344,26.29,,,
+KMeans k=2,2,0.2869,1.1606,17.3033,,,
