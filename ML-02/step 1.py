@@ -11,7 +11,6 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE_DIR, "results")
 OUT_FILE = os.path.join(OUT_DIR, "eeg_raw.csv")
 
-# 32 ช่องสัญญาณ EEG ตามลำดับคอลัมน์ใน features_raw.csv
 EEG_CHANNELS = [
     "Fp1", "AF3", "F3", "F7", "FC5", "FC1", "C3", "T7",
     "CP5", "CP1", "P3", "P7", "PO3", "O1", "Oz", "Pz",
@@ -21,7 +20,6 @@ EEG_CHANNELS = [
 
 
 def resolve_input_file() -> str:
-    # ค้นหาไฟล์ features_raw.csv จากโฟลเดอร์โปรเจกต์ หรือโฟลเดอร์ Downloads/Desktop
     candidates = [
         os.path.join(BASE_DIR, "features_raw.csv"),
         os.path.join(os.path.expanduser("~"), "Downloads", "features_raw.csv"),
@@ -31,7 +29,6 @@ def resolve_input_file() -> str:
         if os.path.isfile(path):
             return path
 
-    # กรณีมีโฟลเดอร์ชื่อ features_raw.csv และมีไฟล์ .csv อยู่ข้างใน
     nested_dir = os.path.join(BASE_DIR, "features_raw.csv")
     if os.path.isdir(nested_dir):
         csv_files = sorted(
@@ -46,10 +43,8 @@ def resolve_input_file() -> str:
 def load_all_data(path: str) -> pd.DataFrame:
     df = pd.read_csv(path)
 
-    # ลบคอลัมน์ว่างส่วนเกิน เช่น Unnamed: 32 ที่เกิดจากเครื่องหมายจุลภาคท้ายแถว
     df = df.loc[:, ~df.columns.str.startswith("Unnamed:")]
 
-    # เลือกเฉพาะคอลัมน์ช่องสัญญาณ EEG ที่มีอยู่จริงและแปลงเป็นตัวเลข float64
     channels = [c for c in EEG_CHANNELS if c in df.columns]
     if not channels:
         raise ValueError("ไม่พบคอลัมน์ช่องสัญญาณ EEG ในไฟล์")
