@@ -1,10 +1,10 @@
 # step 2.py
 # Step 2: Preprocess 32-channel EEG data and extract features for clustering
-#   2.1 Butterworth low-pass filter (40 Hz)
-#   2.2 Time-domain features: mean, std, min, max, range, skewness, kurtosis,
-#                             line_length, zero_cross
-#   2.3 Frequency-domain features: Welch PSD band power (delta, theta, alpha, beta, gamma)
-#                                  with log10 and relative power
+# 2.1 Butterworth low-pass filter (40 Hz)
+# 2.2 Time-domain features: mean, std, min, max, range, skewness, kurtosis,
+# line_length, zero_cross
+# 2.3 Frequency-domain features: Welch PSD band power (delta, theta, alpha, beta, gamma)
+# with log10 and relative power
 # Input : results/eeg_raw.csv
 # Output: results/eeg_features.csv
 
@@ -19,7 +19,6 @@ OUT_DIR = os.path.join(BASE_DIR, "results")
 IN_FILE = os.path.join(OUT_DIR, "eeg_raw.csv")
 OUT_FILE = os.path.join(OUT_DIR, "eeg_features.csv")
 
-# ปรับ FS (Hz) ให้ตรงกับความถี่สุ่มสัญญาณจริงของข้อมูลคุณ
 FS = 173.61
 CUTOFF = 40.0
 
