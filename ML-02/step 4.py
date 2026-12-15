@@ -58,7 +58,6 @@ def safe_internal_metrics(X: np.ndarray, labels: np.ndarray) -> dict:
         "calinski_harabasz": ch,
     }
 
-
 def evaluate_row(
     X: np.ndarray,
     cluster: pd.Series,
@@ -79,8 +78,7 @@ def evaluate_row(
         metrics["purity"] = np.nan
 
     return metrics
-
-
+    
 def prepare_scaled_features(features_df: pd.DataFrame) -> np.ndarray:
     feature_cols = [c for c in features_df.columns if c not in META_COLS]
     if "mean" in feature_cols:
@@ -129,7 +127,6 @@ if __name__ == "__main__":
     print("=== Evaluation ===")
     print(scores_df.to_string(index=False))
 
-    # สร้างตาราง crosstab เทียบกับ label หากมี หรือเทียบกับ channel หากเป็นข้อมูลไร้ฉลาก
     row_ref = result["label"] if "label" in result.columns else result.get("channel")
     if row_ref is not None and "cluster_k5" in result.columns:
         ct5 = pd.crosstab(row_ref, result["cluster_k5"])
