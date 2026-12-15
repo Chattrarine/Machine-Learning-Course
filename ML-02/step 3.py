@@ -1,13 +1,13 @@
 # k_mean.py
 # Step 3: K-Means clustering on extracted 32-channel EEG features
-#   3.1 Standardize features (mean = 0, std = 1)
-#   3.2 Elbow method + silhouette score to choose k
-#   3.3 Train K-Means with k = 5 and k = 2
-#   3.4 Reduce to 2D with PCA (for visualization)
+# 3.1 Standardize features (mean = 0, std = 1)
+# 3.2 Elbow method + silhouette score to choose k
+# 3.3 Train K-Means with k = 5 and k = 2
+# 3.4 Reduce to 2D with PCA (for visualization)
 # Input : results/eeg_features.csv
 # Output: results/elbow_result.csv
-#         results/cluster_result.csv
-#         results/cluster_centers.csv
+# results/cluster_result.csv
+# results/cluster_centers.csv
 
 import os
 import numpy as np
@@ -32,15 +32,13 @@ def load_features(path: str = IN_FILE):
 
     df = pd.read_csv(path)
     feature_cols = [c for c in df.columns if c not in META_COLS]
-
-    # ตัดคอลัมน์ mean ออกตามแนวทางเดิม หากมีคอลัมน์นี้อยู่ในตารางฟีเจอร์
+    
     if "mean" in feature_cols:
         feature_cols.remove("mean")
 
     if not feature_cols:
         raise ValueError("ไม่พบคอลัมน์ฟีเจอร์ตัวเลขสำหรับทำ Clustering")
 
-    # จัดการค่า NaN / inf หากเกิดขึ้นจากการคำนวณฟีเจอร์
     clean_num = df[feature_cols].replace([np.inf, -np.inf], np.nan)
     clean_num = clean_num.fillna(clean_num.median(numeric_only=True)).fillna(0.0)
     df[feature_cols] = clean_num
