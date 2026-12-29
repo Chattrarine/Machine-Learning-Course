@@ -1,36 +1,60 @@
-# 🧠 ระบบประมวลผลสัญญาณ EEG 32 ช่อง และจัดกลุ่มด้วย K-Means
+# 🧠 ML-02: 32-Channel EEG K-Means Clustering
 
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-Clustering-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![SciPy](https://img.shields.io/badge/SciPy-Signal%20%26%20PSD-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white)
-![Matplotlib](https://img.shields.io/badge/Matplotlib-Visualization-11557C?style=for-the-badge)
-
-> ชุดโปรแกรม Python สำหรับเตรียมข้อมูลสัญญาณ **EEG 32 ช่องสัญญาณ (ความถี่สุ่ม 173.61 Hz)** กรองสัญญาณ สกัดฟีเจอร์ทางเวลาและความถี่ด้วย Welch PSD ทำ K-Means clustering ประเมินคุณภาพคลัสเตอร์ ปรับจูนพารามิเตอร์ และสร้างกราฟสรุปผลอัตโนมัติ
+จัดกลุ่มสัญญาณคลื่นสมอง EEG 32 ช่องสัญญาณ (`173.61 Hz`) ด้วยอัลกอริทึม K-Means พร้อมการกรองสัญญาณ สกัดฟีเจอร์ทางเวลา/ความถี่ ปรับจูนพารามิเตอร์ และสร้างกราฟสรุปผลผ่าน pipeline 6 ขั้นตอน
 
 ---
 
-## 🔄 ภาพรวมการทำงานของ Pipeline
-
-| ขั้นตอน | สคริปต์ | หน้าที่หลัก | ไฟล์ผลลัพธ์หลัก |
-| :---: | :--- | :--- | :--- |
-| **1** | `step 1.py` | ค้นหาพาธไฟล์ CSV ต้นฉบับ ลบคอลัมน์ `Unnamed:` แปลง 32 ช่องสัญญาณ (`Fp1`–`O2`) เป็น `float64` | `results/eeg_raw.csv` |
-| **2** | `step 2.py` | กรองความถี่สูงเกิน 40 Hz (Butterworth low-pass) และสกัดฟีเจอร์ Time-domain + Welch PSD (`delta`–`gamma`, `log10`, relative power) | `results/eeg_features.csv` |
-| **3** | `step 3.py` | ปรับสเกล (`StandardScaler`) ทดสอบ Elbow & Silhouette เทรน K-Means (`k=5`, `k=2`) และลดมิติด้วย PCA | `results/elbow_result.csv`<br>`results/cluster_result.csv`<br>`results/cluster_centers.csv` |
-| **4** | `step 4.py` | คำนวณตัวชี้วัดภายใน (Silhouette, Davies-Bouldin, Calinski-Harabasz) ตัวชี้วัดเทียบฉลากจริงหากมี (ARI, NMI, Purity) และ crosstab | `results/evaluation.csv`<br>`results/crosstab_k5.csv`<br>`results/crosstab_k2.csv` |
-| **5** | `step 5.py` | ทำ Grid search (`scaler`, `k`, `init`, `n_init`, `max_iter`, `algorithm`) และทดสอบความเสถียรข้าม 10 random seeds | `results/tuning_result.csv`<br>`results/tuning_best_per_k.csv`<br>`results/tuning_stability.csv`<br>`results/cluster_result_tuned.csv` |
-| **6** | `step 6.py` | อ่านไฟล์ `.csv` จาก `results/` แล้ววาดกราฟสรุปผลทั้งหมดบันทึกเป็นไฟล์ `.png` | `figures/*.png` |
+## 1. 🎯 วัตถุประสงค์
+1. สร้าง Clustering pipeline แบบรันซ้ำได้ใน Python 3.13 ด้วย `numpy`, `pandas`, `scipy`, `scikit-learn` และ `matplotlib`
+2. สกัดฟีเจอร์ทางเวลา (Time-domain) และความถี่ (Welch PSD) จากสัญญาณ EEG 32 ช่องสัญญาณหลังกรองความถี่ 40 Hz
+3. ประเมินผลการจัดกลุ่ม (`k=5`, `k=2`), ทำ Grid Search ปรับจูนพารามิเตอร์ ทดสอบความเสถียรข้าม random seeds และบันทึกผลเป็นตารางและกราฟ
 
 ---
 
-## 📁 โครงสร้างไฟล์ในโปรเจกต์
+## 2. 🧪 ชุดข้อมูลและการตั้งค่าการทดลอง
+
+| หัวข้อ | รายละเอียด |
+| :--- | :--- |
+| **ชุดข้อมูลต้นทาง** | 32-channel EEG CSV (`results/eeg_raw.csv`: `Fp1`–`O2`) |
+| **ความถี่สุ่มสัญญาณ** | `173.61 Hz` |
+| **การเตรียมข้อมูล** | ลบคอลัมน์ส่วนเกิน `Unnamed:`, แปลง 32 ช่องสัญญาณเป็น `float64` |
+| **Preprocessing** | กรองความถี่ด้วย 4th-order Butterworth low-pass filter (`40 Hz`) |
+| **การสกัดฟีเจอร์** | Time-domain (`mean`, `std`, `min`, `max`, `range`, `skewness`, `kurtosis`, `line_length`, `zero_cross`) + Welch PSD (`delta`, `theta`, `alpha`, `beta`, `gamma` ทั้งแบบ `log10` และ relative power) |
+| **Scaling** | `StandardScaler` ในโมเดลหลัก (`standard`, `minmax`, `robust` ในขั้นตอน Tuning) |
+| **โมเดลและการเลือกค่า k** | `K-Means` (`k=5`, `k=2`), วิเคราะห์ Elbow (Inertia) + Silhouette และลดมิติด้วย 2D PCA |
+| **Hyperparameter Tuning** | Grid search (`scaler`, `k`, `init`, `n_init`, `max_iter`, `algorithm`) + ทดสอบความเสถียร 10 random seeds |
+
+---
+
+## 3. 🔀 ผังงานการทำงาน
 
 ```text
-📦 โปรเจกต์ EEG K-Means
- ┣ 📜 step 1.py      # โหลดและทำความสะอาดข้อมูลดิบ EEG 32 ช่อง
- ┣ 📜 step 2.py      # กรองความถี่ต่ำกว่า 40 Hz และสกัดฟีเจอร์ทางเวลา/ความถี่
- ┣ 📜 step 3.py      # ปรับสเกล วิเคราะห์ Elbow/Silhouette เทรน K-Means และทำ PCA
- ┣ 📜 step 4.py      # ประเมินคุณภาพคลัสเตอร์และสร้างตาราง crosstab
- ┣ 📜 step 5.py      # ปรับจูนพารามิเตอร์แบบ Grid search และทดสอบความเสถียร 10 seeds
- ┣ 📜 step 6.py      # สร้างกราฟผลลัพธ์ลงในโฟลเดอร์ figures/
- ┣ 📂 results/       # โฟลเดอร์เก็บไฟล์ผลลัพธ์ .csv (สร้างให้อัตโนมัติ)
- ┗ 📂 figures/       # โฟลเดอร์เก็บไฟล์กราฟ .png (สร้างให้อัตโนมัติ)
+step 1.py ──▶ step 2.py ──▶ step 3.py ──▶ step 4.py ──▶ step 5.py ──▶ step 6.py
+(คลีนข้อมูล)  (กรอง/สกัดฟีเจอร์)  (K-Means/PCA)  (ประเมินผล)   (Grid Search)  (สร้างกราฟ)
+
+├── README.md                    # เอกสารสรุปโปรเจกต์และวิธีรัน
+├── .gitignore                   # กันไฟล์ข้อมูลดิบ/แคช/ผลลัพธ์ (ถ้าใช้)
+├── step 1.py                    # โหลดและทำความสะอาดข้อมูลดิบ EEG 32 ช่อง
+├── step 2.py                    # กรองความถี่ 40 Hz และสกัดฟีเจอร์ Time/Frequency
+├── step 3.py                    # ปรับสเกล, Elbow/Silhouette, K-Means (k=5, k=2) และ PCA
+├── step 4.py                    # ประเมินคุณภาพคลัสเตอร์และสร้างตาราง crosstab
+├── step 5.py                    # จูนพารามิเตอร์แบบ Grid search และทดสอบความเสถียร
+├── step 6.py                    # อ่านไฟล์ CSV และสร้างกราฟลง figures/
+├── 001/                         # โฟลเดอร์ข้อมูลต้นฉบับ (ถ้ามี)
+├── results/
+│   ├── eeg_raw.csv              # ข้อมูล EEG 32 ช่องที่ทำความสะอาดแล้ว
+│   ├── eeg_features.csv         # ตารางฟีเจอร์ Time-domain และ Welch PSD
+│   ├── elbow_result.csv         # ผลวิเคราะห์ Elbow และ Silhouette ตามค่า k
+│   ├── cluster_result.csv       # ผลลัพธ์การจัดกลุ่ม (k=5, k=2) และพิกัด PCA
+│   ├── cluster_result_tuned.csv # ผลจัดกลุ่มจากโมเดลที่ปรับจูนแล้ว
+│   ├── cluster_centers.csv      # จุดศูนย์กลางคลัสเตอร์ (centroids)
+│   ├── evaluation.csv           # ตัวชี้วัดคุณภาพคลัสเตอร์ (Silhouette, DB, CH ฯลฯ)
+│   ├── crosstab_k5.csv          # ตาราง crosstab สำหรับ k=5
+│   ├── crosstab_k2.csv          # ตาราง crosstab สำหรับ k=2
+│   ├── crosstab_tuned.csv       # ตาราง crosstab ของโมเดลที่ปรับจูนแล้ว
+│   ├── tuning_result.csv        # ผลลัพธ์ทั้งหมดจาก Grid search
+│   ├── tuning_best_per_k.csv    # พารามิเตอร์ที่ดีที่สุดแยกตามค่า k
+│   ├── tuning_stability.csv     # ผลทดสอบความเสถียรข้าม random seeds
+│   └── tuning_top10_ari.csv     # อันดับ Top 10 ตามคะแนน ARI
+└── figures/
+    └── *.png                    # กราฟที่สร้างจาก step 6.py
