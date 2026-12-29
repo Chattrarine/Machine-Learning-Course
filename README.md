@@ -14,7 +14,7 @@
 | บท | หัวข้อ | งานที่ลงแล้ว |
 | :---: | :--- | :--- |
 | `ML-01` | Introduction | — |
-| `ML-02` | Clustering | — |
+| `ML-02` | Clustering | [ML-02](./ML02/README.md) |
 | `ML-03` | Classification | [Pokémon Legendary Classification](./ML03/README.md) |
 | `ML-04` | K-Nearest Neighbor | — |
 | `ML-05` | Support Vector Machine | — |
