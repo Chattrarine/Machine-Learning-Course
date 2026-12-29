@@ -1,6 +1,6 @@
 # ⚡ Machine-Learning-Course
 
-คลังเก็บ LAB , CODE , HOMEWORK และ PROJECT ของวิชา **Machine Learning** คณะวิศวกรรมคอมพิวเตอร์ (**CPE**) มทร.ธัญบุรี (**RMUTT**)
+คลังเก็บ LAB , CODE , HOMEWORK และ PROJECT ของ **ฉัตราริณี (เมจิ)** วิชา **Machine Learning** คณะวิศวกรรมคอมพิวเตอร์ (**CPE**) มทร.ธัญบุรี (**RMUTT**)
 
 ---
 
@@ -29,7 +29,7 @@
 ---
 
 ## 📦 ใน REPO มีอะไรบ้าง
-- 💻 แล็บในชั้นเรียน
+- 💻 LAB ในชั้นเรียน
 - 🐍 โค้ด Python
 - 📝 การบ้าน / งานที่สั่ง
 - 🚀 ProJect
