@@ -1,0 +1,5 @@
+model,accuracy,precision,recall,f1
+DT_Base,1.0,1.0,1.0,1.0
+DT_Best,1.0,1.0,1.0,1.0
+RandomForest,1.0,1.0,1.0,1.0
+LogReg,0.9752,1.0,0.7143,0.8333

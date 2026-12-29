@@ -1,0 +1,19 @@
+[
+  "hp",
+  "attack",
+  "defense",
+  "sp_attack",
+  "sp_defense",
+  "speed",
+  "base_total",
+  "capture_rate",
+  "base_egg_steps",
+  "base_happiness",
+  "experience_growth",
+  "height_m",
+  "weight_kg",
+  "percentage_male",
+  "generation",
+  "type1",
+  "type2"
+]
